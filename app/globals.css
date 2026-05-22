@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  
+  --primary: #10b981;
+  --primary-foreground: #ffffff;
+  
+  --border: #f1f5f9;
+  --border-glow: rgba(16, 185, 129, 0.1);
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  
+  --accent: #3b82f6;
+  --accent-foreground: #ffffff;
+}
+
+.dark {
+  --background: #020205;
+  --foreground: #f8fafc;
+  
+  --card: #080710;
+  --card-foreground: #f8fafc;
+  
+  --primary: #00ff66;
+  --primary-foreground: #000000;
+  
+  --border: #131422;
+  --border-glow: rgba(0, 255, 102, 0.15);
+  --muted: #0b0c16;
+  --muted-foreground: #94a3b8;
+  
+  --accent: #00d2ff;
+  --accent-foreground: #000000;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-border-glow: var(--border-glow);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+/* Premium Glassmorphism Card Style */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.dark .glass-panel {
+  background: rgba(8, 7, 16, 0.6);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(19, 20, 34, 0.8);
+}
+
+/* Futuristic Neon Accents */
+.glow-primary {
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+}
+
+.dark .glow-primary {
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+}
+
+.glow-accent {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+}
+
+.dark .glow-accent {
+  box-shadow: 0 0 25px rgba(0, 210, 255, 0.2);
+}
+
+.text-glow-neon {
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+}
+
+.dark .text-glow-neon {
+  text-shadow: 0 0 12px rgba(0, 255, 102, 0.6);
+}
+
+/* Technical Matrix Grid Effect */
+.grid-bg {
+  background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Fade-in Animation utility */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
