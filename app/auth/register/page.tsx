@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion'; // We will use normal framer-motion if installed
-import { signUp } from '../../../lib/auth';
+import { signUp, getCurrentUser } from '../../../lib/auth';
 import { mockDb } from '../../../lib/supabase';
 import { UserRole } from '../../../lib/types';
 import { 
@@ -20,6 +20,16 @@ function RegisterContent() {
   // Read role from search params, default to member
   const initialRoleParam = searchParams.get('role') as UserRole || 'member';
   const [role, setRole] = useState<UserRole | 'seller'>(initialRoleParam as any);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const user = await getCurrentUser();
+      if (user) {
+        router.push(`/dashboard/${user.role}`);
+      }
+    };
+    checkAuth();
+  }, [router]);
 
   useEffect(() => {
     const roleParam = searchParams.get('role');

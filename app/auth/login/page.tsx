@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { signIn } from '../../../lib/auth';
+import { signIn, getCurrentUser } from '../../../lib/auth';
 import { UserRole } from '../../../lib/types';
 import { Lock, Mail, ShieldAlert, Sparkles, UserCheck } from 'lucide-react';
 
@@ -15,6 +15,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    // Check if user is already authenticated and redirect them to their dashboard
+    const checkAuth = async () => {
+      const user = await getCurrentUser();
+      if (user) {
+        router.push(`/dashboard/${user.role}`);
+      }
+    };
+    checkAuth();
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
