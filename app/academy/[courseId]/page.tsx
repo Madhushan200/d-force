@@ -8,6 +8,7 @@ import {
   Award, Sparkles, AlertCircle, BookOpen 
 } from 'lucide-react';
 import { mockDb } from '../../../lib/supabase';
+import { getCurrentUser } from '../../../lib/auth';
 import { ACADEMY_COURSES, MOCK_LESSONS } from '../../../lib/constants';
 import { Course, Lesson, CourseProgress } from '../../../lib/types';
 
@@ -39,15 +40,18 @@ export default function CourseClassroom() {
     setLessons(les);
 
     // Get current member progress
-    const user = mockDb.getCurrentUser();
-    if (user && user.role === 'member') {
-      const member = mockDb.getMemberByProfileId(user.id);
-      if (member) {
-        setMemberId(member.id);
-        const prog = mockDb.getCourseProgress(member.id).find((p) => p.course_id === courseId);
-        if (prog) setProgress(prog);
+    const checkAuth = async () => {
+      const user = await getCurrentUser();
+      if (user && user.role === 'member') {
+        const member = mockDb.getMemberByProfileId(user.id);
+        if (member) {
+          setMemberId(member.id);
+          const prog = mockDb.getCourseProgress(member.id).find((p) => p.course_id === courseId);
+          if (prog) setProgress(prog);
+        }
       }
-    }
+    };
+    checkAuth();
   }, [courseId]);
 
   if (!course) {

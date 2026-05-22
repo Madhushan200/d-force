@@ -40,10 +40,25 @@ export default function MemberDashboard() {
       return;
     }
 
-    const memberDetails = mockDb.getMemberByProfileId(user.id);
+    let memberDetails = mockDb.getMemberByProfileId(user.id);
     if (!memberDetails) {
-      // If user exists but is not registered in member profiles, redirect or auto-create
-      return;
+      // Auto-create a default starting profile instead of exiting early
+      memberDetails = mockDb.registerMember({
+        full_name: user.email.split('@')[0], // Use email prefix as temporary full name
+        phone: '',
+        whatsapp_number: '',
+        district: 'Badulla', // Default starter district
+        city_village: 'Ella', // Default starter village
+        profile_image: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
+        bio: 'Digital Promoter and D-Force Member.',
+        experience_level: 'starter',
+        availability: 'available',
+        service_price: 10000,
+        career_interests: ['Freelancing'],
+        languages: ['Sinhala', 'English'],
+        portfolio_links: {},
+        social_links: {}
+      }, user.id);
     }
 
     setMember(memberDetails);

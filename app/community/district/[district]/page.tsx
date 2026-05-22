@@ -8,6 +8,7 @@ import {
   MessageSquare, ThumbsUp, Send, AlertCircle, PlusCircle 
 } from 'lucide-react';
 import { mockDb } from '../../../../lib/supabase';
+import { getCurrentUser } from '../../../../lib/auth';
 import { DForceMember, Seller, CommunityPost } from '../../../../lib/types';
 
 export default function DistrictCommunity() {
@@ -21,6 +22,8 @@ export default function DistrictCommunity() {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [newPostContent, setNewPostContent] = useState('');
+  const [selectedDistrict, setSelectedDistrict] = useState('');
+  const [newCommentContent, setNewCommentContent] = useState('');
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,8 +45,11 @@ export default function DistrictCommunity() {
     const distPosts = mockDb.getPosts(districtName);
     setPosts(distPosts);
 
-    const user = mockDb.getCurrentUser();
-    if (user) setUserId(user.id);
+    const checkAuth = async () => {
+      const user = await getCurrentUser();
+      if (user) setUserId(user.id);
+    };
+    checkAuth();
   }, [districtParam, districtName]);
 
   const handleCreatePost = (e: React.FormEvent) => {

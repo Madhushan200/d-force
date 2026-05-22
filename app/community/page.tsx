@@ -7,6 +7,7 @@ import {
   Sparkles, Award, Megaphone, PlusCircle, CheckCircle2 
 } from 'lucide-react';
 import { mockDb } from '../../lib/supabase';
+import { getCurrentUser } from '../../lib/auth';
 import { CORE_DISTRICTS } from '../../lib/constants';
 import { CommunityPost, CommunityComment } from '../../lib/types';
 
@@ -22,11 +23,14 @@ export default function Community() {
 
   useEffect(() => {
     // Check if user logged in
-    const user = mockDb.getCurrentUser();
-    if (user) {
-      setUserId(user.id);
-      setUserRole(user.role);
-    }
+    const checkAuth = async () => {
+      const user = await getCurrentUser();
+      if (user) {
+        setUserId(user.id);
+        setUserRole(user.role);
+      }
+    };
+    checkAuth();
     loadFeed();
   }, []);
 

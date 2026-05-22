@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, Award, CheckCircle, GraduationCap, Clock, AlertCircle, ArrowRight } from 'lucide-react';
 import { mockDb } from '../../lib/supabase';
+import { getCurrentUser } from '../../lib/auth';
 import { ACADEMY_COURSES } from '../../lib/constants';
 import { CourseProgress, Course, DForceMember } from '../../lib/types';
 
@@ -13,14 +14,17 @@ export default function Academy() {
   const [difficultyFilter, setDifficultyFilter] = useState('');
 
   useEffect(() => {
-    const user = mockDb.getCurrentUser();
-    if (user && user.role === 'member') {
-      const activeMember = mockDb.getMemberByProfileId(user.id);
-      if (activeMember) {
-        setMember(activeMember);
-        setProgressList(mockDb.getCourseProgress(activeMember.id));
+    const checkAuth = async () => {
+      const user = await getCurrentUser();
+      if (user && user.role === 'member') {
+        const activeMember = mockDb.getMemberByProfileId(user.id);
+        if (activeMember) {
+          setMember(activeMember);
+          setProgressList(mockDb.getCourseProgress(activeMember.id));
+        }
       }
-    }
+    };
+    checkAuth();
   }, []);
 
   // Filter courses

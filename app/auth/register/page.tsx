@@ -90,7 +90,7 @@ function RegisterContent() {
       }
 
       // Create Auth account
-      const authUser = await signUp(email, role as UserRole);
+      const authUser = await signUp(email, role as UserRole, password);
 
       // Create corresponding profiles
       if (role === 'member') {
@@ -109,25 +109,16 @@ function RegisterContent() {
           languages: ['Sinhala', 'English'],
           portfolio_links: {},
           social_links: {},
-        });
+        }, authUser.id);
       } else if (role === 'mentor') {
-        // Add new mentor record
-        const db = JSON.parse(localStorage.getItem('dforce_mock_db') || '{}');
-        if (db.mentors) {
-          db.mentors.push({
-            id: `mentor-${Math.floor(Math.random() * 1000)}`,
-            profile_id: authUser.id,
-            full_name: fullName,
-            profile_image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
-            bio: bio,
-            skills: mentorSkills.split(',').map(s => s.trim()),
-            whatsapp_number: whatsapp || phone,
-            category: mentorCategory,
-            rating: 5.0,
-            created_at: new Date().toISOString()
-          });
-          localStorage.setItem('dforce_mock_db', JSON.stringify(db));
-        }
+        mockDb.registerMentor({
+          full_name: fullName,
+          profile_image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
+          bio: bio,
+          skills: mentorSkills.split(',').map(s => s.trim()),
+          whatsapp_number: whatsapp || phone,
+          category: mentorCategory as any
+        }, authUser.id);
       } else if (role === 'client') {
         // Profile already created in profiles table by signUp
         // Can extend client metadata if needed

@@ -36,13 +36,18 @@ export default function MentorDashboard() {
     }
 
     // Find mentor details by profile id
-    const db = JSON.parse(localStorage.getItem('dforce_mock_db') || '{}');
-    const mentorsList: Mentor[] = db.mentors || [];
-    const mentorDetails = mentorsList.find(m => m.profile_id === user.id);
+    let mentorDetails = mockDb.getMentors().find(m => m.profile_id === user.id);
 
     if (!mentorDetails) {
-      setLoading(false);
-      return;
+      // Auto-create a default starting mentor profile
+      mentorDetails = mockDb.registerMentor({
+        full_name: user.email.split('@')[0],
+        profile_image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
+        bio: 'D-FORCE expert mentor.',
+        skills: ['Canva Design', 'Branding'],
+        whatsapp_number: '',
+        category: 'branding'
+      }, user.id);
     }
 
     setMentor(mentorDetails);

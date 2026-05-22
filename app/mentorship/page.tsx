@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { HeartHandshake, Star, MapPin, Search, CheckCircle, MessageSquare, AlertCircle } from 'lucide-react';
 import { mockDb } from '../../lib/supabase';
+import { getCurrentUser } from '../../lib/auth';
 import { Mentor } from '../../lib/types';
 
 export default function Mentorship() {
@@ -20,11 +21,14 @@ export default function Mentorship() {
     setMentors(list);
     setFilteredMentors(list);
 
-    const user = mockDb.getCurrentUser();
-    if (user && user.role === 'member') {
-      const member = mockDb.getMemberByProfileId(user.id);
-      if (member) setMemberId(member.id);
-    }
+    const checkUser = async () => {
+      const user = await getCurrentUser();
+      if (user && user.role === 'member') {
+        const member = mockDb.getMemberByProfileId(user.id);
+        if (member) setMemberId(member.id);
+      }
+    };
+    checkUser();
   }, []);
 
   useEffect(() => {

@@ -260,3 +260,27 @@ create index if not exists idx_lessons_course_id on public.lessons(course_id);
 create index if not exists idx_posts_district on public.community_posts(district);
 create index if not exists idx_comments_post_id on public.comments(post_id);
 create index if not exists idx_hire_requests_member on public.hire_requests(member_id);
+
+-- 23. AUTOMATIC PROFILE CREATION TRIGGER ON SIGNUP
+-- Automatically inserts a row into public.profiles when a new user joins through auth.users
+create or replace function public.handle_new_user()
+returns trigger as $$
+begin
+  insert into public.profiles (id, email, role)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'role', 'member')
+  )
+  on conflict (id) do update
+  set email = excluded.email,
+      role = coalesce(excluded.role, public.profiles.role);
+  return new;
+end;
+$$ language plpgsql security definer;
+
+-- Trigger definition
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();

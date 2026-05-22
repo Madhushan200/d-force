@@ -10,10 +10,12 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 // Decide if we should use the mock database fallback
 export const isSupabaseConfigured = 
-  supabaseUrl && 
+  !!(supabaseUrl && 
   supabaseAnonKey && 
+  supabaseUrl.startsWith('https://') &&
   supabaseUrl !== 'your-supabase-url' && 
-  supabaseAnonKey !== 'your-supabase-anon-key';
+  supabaseUrl !== 'your-supabase-project-url' &&
+  supabaseAnonKey !== 'your-supabase-anon-key');
 
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
@@ -365,7 +367,7 @@ const INITIAL_DB: MockDatabase = {
     { id: 'rev-1', target_member_id: 'member-1', reviewer_name: 'Ceylon Artisanal Group', rating: 5, comment: 'Amazing designer! Delivered the branding materials on time and the designs are highly aesthetic.', created_at: new Date().toISOString() },
     { id: 'rev-2', target_member_id: 'member-2', reviewer_name: 'Lakshadweep Hotels', rating: 5, comment: 'Dilini was exceptional with Kandy boutique hotels product catalog setups. Recommended!', created_at: new Date().toISOString() }
   ],
-  currentUser: { id: DEFAULT_MEMBER_USER_ID, email: 'member@dforce.lk', role: 'member' }
+  currentUser: null
 };
 
 // Local storage access utilities
@@ -420,6 +422,26 @@ export const mockDb = {
     return user;
   },
 
+  syncCurrentUser: (id: string, email: string, role: UserRole) => {
+    const db = loadDb();
+    const user = { id, email, role };
+    db.currentUser = user;
+    
+    // Add to profiles if not exists
+    if (!db.profiles.some(p => p.id === id)) {
+      db.profiles.push({
+        id,
+        email,
+        role,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      });
+    }
+    
+    saveDb(db);
+    return user;
+  },
+
   logout: () => {
     const db = loadDb();
     db.currentUser = null;
@@ -446,19 +468,19 @@ export const mockDb = {
     return db.members.find(m => m.profile_id === profileId);
   },
 
-  registerMember: (memberData: Omit<DForceMember, 'id' | 'profile_id' | 'badge_level' | 'rating' | 'total_points' | 'sellers_supported' | 'courses_completed' | 'projects_completed' | 'slug' | 'created_at'>) => {
+  registerMember: (memberData: Omit<DForceMember, 'id' | 'profile_id' | 'badge_level' | 'rating' | 'total_points' | 'sellers_supported' | 'courses_completed' | 'projects_completed' | 'slug' | 'created_at'>, customProfileId?: string) => {
     const db = loadDb();
-    const user = db.currentUser;
-    if (!user) throw new Error('User not logged in');
+    const profileId = customProfileId || db.currentUser?.id;
+    if (!profileId) throw new Error('User not logged in');
 
     // Check if member already registered
-    const existsIndex = db.members.findIndex(m => m.profile_id === user.id);
+    const existsIndex = db.members.findIndex(m => m.profile_id === profileId);
     const slug = memberData.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(Math.random() * 1000);
 
     const newMember: DForceMember = {
       ...memberData,
       id: existsIndex !== -1 ? db.members[existsIndex].id : `member-${Math.floor(Math.random() * 1000)}`,
-      profile_id: user.id,
+      profile_id: profileId,
       badge_level: existsIndex !== -1 ? db.members[existsIndex].badge_level : 'Starter',
       rating: existsIndex !== -1 ? db.members[existsIndex].rating : 5.0,
       total_points: existsIndex !== -1 ? db.members[existsIndex].total_points : 50, // Starter points
@@ -477,6 +499,30 @@ export const mockDb = {
     
     saveDb(db);
     return newMember;
+  },
+
+  registerMentor: (mentorData: Omit<Mentor, 'id' | 'profile_id' | 'rating' | 'created_at'>, customProfileId?: string) => {
+    const db = loadDb();
+    const profileId = customProfileId || db.currentUser?.id;
+    if (!profileId) throw new Error('User not logged in');
+
+    const existsIndex = db.mentors.findIndex(m => m.profile_id === profileId);
+    const newMentor: Mentor = {
+      ...mentorData,
+      id: existsIndex !== -1 ? db.mentors[existsIndex].id : `mentor-${Math.floor(Math.random() * 1000)}`,
+      profile_id: profileId,
+      rating: existsIndex !== -1 ? db.mentors[existsIndex].rating : 5.0,
+      created_at: existsIndex !== -1 ? db.mentors[existsIndex].created_at : new Date().toISOString()
+    };
+
+    if (existsIndex !== -1) {
+      db.mentors[existsIndex] = newMentor;
+    } else {
+      db.mentors.push(newMentor);
+    }
+
+    saveDb(db);
+    return newMentor;
   },
 
   getSellers: (): Seller[] => {

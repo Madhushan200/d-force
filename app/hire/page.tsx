@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Briefcase, Send, CheckCircle, MapPin, AlertCircle, ShieldAlert } from 'lucide-react';
 import { mockDb } from '../../lib/supabase';
+import { getCurrentUser } from '../../lib/auth';
 import { DForceMember } from '../../lib/types';
 import { formatLKR } from '../../lib/utils';
 
@@ -25,14 +26,17 @@ function HireContent() {
 
   useEffect(() => {
     // Check if client logged in
-    const user = mockDb.getCurrentUser();
-    if (user && user.role === 'client') {
-      setClientId(user.id);
-      
-      // Look up client company name
-      const client = mockDb.getSellers(); // Mock client profile check
-      setClientName(user.email.split('@')[0].toUpperCase() + ' Inc.');
-    }
+    const checkAuth = async () => {
+      const user = await getCurrentUser();
+      if (user && user.role === 'client') {
+        setClientId(user.id);
+        
+        // Look up client company name
+        const client = mockDb.getSellers(); // Mock client profile check
+        setClientName(user.email.split('@')[0].toUpperCase() + ' Inc.');
+      }
+    };
+    checkAuth();
 
     const list = mockDb.getMembers();
     setMembers(list);

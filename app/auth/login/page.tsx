@@ -33,7 +33,7 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const user = await signIn(email, role);
+      const user = await signIn(email, role, password);
       // Redirect based on role
       router.push(`/dashboard/${user.role}`);
     } catch (err: any) {
